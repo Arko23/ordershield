@@ -26,11 +26,11 @@
 ---
 
 ## Phase 2: Nothing OS Shell & Atomic Inventory Engine
-- [ ] Implement Nothing OS global styling (`#000000`, `#111111`, `#262626`, `#FFD600`, dot-matrix canvas, typography) & `motion/react` presets
-- [ ] Build authenticated App Shell with sliding pill navigation (`layoutId`) and role-aware links (including `/admin` for `ADMIN`)
-- [ ] Build `/api/v1/products` CRUD & atomic stock adjustment endpoints in `server/`
-- [ ] Build `/inventory` UI with dual `availableStock` / `reservedStock` telemetry and low-stock yellow alerts
-- [ ] Verify concurrent inventory operations & UI responsiveness
+- [x] Implement Nothing OS global styling (`#000000`, `#111111`, `#262626`, `#FFD600`, dot-matrix canvas, typography) & `motion/react` presets
+- [x] Build authenticated App Shell with sliding pill navigation (`layoutId`) and role-aware links (including `/admin` for `ADMIN`)
+- [x] Build `/api/v1/products` CRUD & atomic stock adjustment endpoints in `server/`
+- [x] Build `/inventory` UI with dual `availableStock` / `reservedStock` telemetry and low-stock yellow alerts
+- [x] Verify concurrent inventory operations & UI responsiveness
 
 ---
 

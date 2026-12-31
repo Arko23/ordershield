@@ -4,6 +4,7 @@ import { getDatabaseStatus } from "./config/database";
 import { getEnv } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { authRouter } from "./routes/authRoutes";
+import { productRouter } from "./routes/productRoutes";
 
 export interface CreateAppOptions {
   clientOrigin?: string;
@@ -40,6 +41,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   });
 
   app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1/products", productRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

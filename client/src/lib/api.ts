@@ -8,6 +8,17 @@ import type {
   RbacCheckPayload,
   StaffMemberDTO,
 } from "@/types/auth";
+import type {
+  AdjustStockPayload,
+  CreateProductPayload,
+  DeleteProductResponse,
+  ProductDTO,
+  ProductListResponse,
+  ProductSortOption,
+  ProductStatusFilter,
+  StockAdjustmentResponse,
+  UpdateProductPayload,
+} from "@/types/inventory";
 
 const DEFAULT_API_URL = "http://localhost:5000";
 
@@ -68,6 +79,13 @@ function isApiSuccessBody<T>(value: unknown): value is ApiSuccess<T> {
   return Boolean(value && typeof value === "object" && "data" in value);
 }
 
+export function isAbortError(error: unknown): boolean {
+  return (
+    (error instanceof DOMException && error.name === "AbortError") ||
+    (error instanceof Error && error.name === "AbortError")
+  );
+}
+
 /**
  * Strongly-typed fetch wrapper that automatically injects the current Firebase
  * ID token as a Bearer header, unwraps `{ data }`, and throws `ApiError` on failure.
@@ -125,6 +143,10 @@ export async function apiFetch<T>(
       body,
     });
   } catch (networkError) {
+    if (isAbortError(networkError)) {
+      throw networkError;
+    }
+
     throw new ApiError({
       status: 0,
       code: "NETWORK_ERROR",
@@ -251,4 +273,99 @@ export async function checkAdminRbac(): Promise<RbacCheckPayload> {
   return apiFetch<RbacCheckPayload>("/api/v1/auth/rbac-check/admin", {
     method: "GET",
   });
+}
+
+/**
+ * Lists tenant-scoped SKUs alongside real-time inventory health telemetry.
+ */
+export async function fetchProducts(
+  params?: {
+    search?: string;
+    status?: ProductStatusFilter;
+    sort?: ProductSortOption;
+  },
+  options?: { signal?: AbortSignal }
+): Promise<ProductListResponse> {
+  const searchParams = new URLSearchParams();
+  const trimmedSearch = params?.search?.trim();
+
+  if (trimmedSearch) {
+    searchParams.set("search", trimmedSearch);
+  }
+  if (params?.status && params.status !== "all") {
+    searchParams.set("status", params.status);
+  }
+  if (params?.sort) {
+    searchParams.set("sort", params.sort);
+  }
+
+  const query = searchParams.toString();
+  const path = query ? `/api/v1/products?${query}` : "/api/v1/products";
+
+  return apiFetch<ProductListResponse>(path, {
+    method: "GET",
+    signal: options?.signal,
+  });
+}
+
+/**
+ * Creates a new SKU scoped to the authenticated OWNER's shop.
+ */
+export async function createProduct(
+  payload: CreateProductPayload
+): Promise<ProductDTO> {
+  const response = await apiFetch<{ product: ProductDTO }>(
+    "/api/v1/products",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+  return response.product;
+}
+
+/**
+ * Updates SKU metadata (name, SKU, variant, price, low-stock threshold, active status).
+ * Stock mutations MUST go through `adjustProductStock`.
+ */
+export async function updateProduct(
+  id: string,
+  payload: UpdateProductPayload
+): Promise<ProductDTO> {
+  const response = await apiFetch<{ product: ProductDTO }>(
+    `/api/v1/products/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+  return response.product;
+}
+
+/**
+ * Executes an atomic conditional stock transition (`RESTOCK`, `DEDUCT`, `LOCK`, `RELEASE`, `COMMIT`).
+ */
+export async function adjustProductStock(
+  id: string,
+  payload: AdjustStockPayload
+): Promise<StockAdjustmentResponse> {
+  return apiFetch<StockAdjustmentResponse>(
+    `/api/v1/products/${encodeURIComponent(id)}/stock`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+/**
+ * Deletes a SKU belonging to the OWNER's shop (requires `reservedStock === 0`).
+ */
+export async function deleteProduct(id: string): Promise<DeleteProductResponse> {
+  return apiFetch<DeleteProductResponse>(
+    `/api/v1/products/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  );
 }
