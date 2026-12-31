@@ -36,6 +36,14 @@ export function getDuplicateKeyFields(err: MongoDuplicateKeyError): string[] {
 }
 
 /**
+ * Escapes all RegExp metacharacters to prevent regex injection and ReDoS
+ * when constructing MongoDB `$regex` search filters from user input.
+ */
+export function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
  * Checks whether an error is a MongoDB E11000 duplicate-key error on a specific field.
  */
 export function isDuplicateKeyOnField(err: unknown, field: string): boolean {

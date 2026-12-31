@@ -47,6 +47,7 @@ export interface IOrder {
   shopId: Types.ObjectId;
   orderCode: string;
   idempotencyKey: string;
+  idempotencyRequestHash?: string;
   customer: IOrderCustomer;
   items: IOrderItem[];
   totalBdt: number;
@@ -104,6 +105,10 @@ const orderSchema = new Schema<IOrder>(
     idempotencyKey: {
       type: String,
       required: true,
+      trim: true,
+    },
+    idempotencyRequestHash: {
+      type: String,
       trim: true,
     },
     customer: {

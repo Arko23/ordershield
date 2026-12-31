@@ -4,6 +4,7 @@ import { getDatabaseStatus } from "./config/database";
 import { getEnv } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { authRouter } from "./routes/authRoutes";
+import { orderRouter } from "./routes/orderRoutes";
 import { productRouter } from "./routes/productRoutes";
 
 export interface CreateAppOptions {
@@ -27,6 +28,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     cors({
       origin: clientOrigin,
       credentials: true,
+      exposedHeaders: ["Idempotent-Replay"],
     })
   );
   app.use(express.json({ limit: "1mb" }));
@@ -42,6 +44,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/products", productRouter);
+  app.use("/api/v1/orders", orderRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

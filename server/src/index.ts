@@ -3,6 +3,7 @@ import { createApp } from "./app";
 import { connectDatabase, disconnectDatabase } from "./config/database";
 import { getEnv } from "./config/env";
 import { getFirebaseAdminAuth } from "./config/firebase";
+import { Order, Product, Shop, User } from "./models";
 
 let server: Server | null = null;
 let isShuttingDown = false;
@@ -42,6 +43,9 @@ async function bootstrap(): Promise<void> {
   const env = getEnv();
 
   await connectDatabase();
+
+  // Ensure unique & compound indexes exist before the first request on cold/fresh DBs
+  await Promise.all([Shop.init(), User.init(), Product.init(), Order.init()]);
 
   // Initialize Firebase Admin eagerly so credential issues fail fast on boot
   getFirebaseAdminAuth();

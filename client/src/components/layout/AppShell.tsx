@@ -15,6 +15,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   Boxes,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   RefreshCw,
@@ -116,11 +117,18 @@ export function AppShell({ children, onRefresh }: AppShellProps) {
     ];
 
     if ((user.role === "OWNER" || user.role === "STAFF") && shop) {
-      items.push({
-        label: "Inventory",
-        href: "/inventory",
-        icon: Boxes,
-      });
+      items.push(
+        {
+          label: "Orders",
+          href: "/orders",
+          icon: ClipboardList,
+        },
+        {
+          label: "Inventory",
+          href: "/inventory",
+          icon: Boxes,
+        }
+      );
     }
 
     if (user.role === "ADMIN") {
@@ -178,7 +186,9 @@ export function AppShell({ children, onRefresh }: AppShellProps) {
   const isRouteRoleMismatch = Boolean(
     user &&
       ((isRouteActive(pathname, "/admin") && user.role !== "ADMIN") ||
-        (isRouteActive(pathname, "/inventory") && user.role === "ADMIN"))
+        ((isRouteActive(pathname, "/inventory") ||
+          isRouteActive(pathname, "/orders")) &&
+          user.role === "ADMIN"))
   );
 
   const showShellChrome = Boolean(

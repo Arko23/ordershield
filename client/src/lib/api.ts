@@ -19,6 +19,15 @@ import type {
   StockAdjustmentResponse,
   UpdateProductPayload,
 } from "@/types/inventory";
+import type {
+  CreateOrderPayload,
+  CreateOrderResponse,
+  OrderListResponse,
+  OrderSortOption,
+  OrderStatus,
+  OrderStatusFilter,
+  TransitionOrderStatusResponse,
+} from "@/types/order";
 
 const DEFAULT_API_URL = "http://localhost:5000";
 
@@ -366,6 +375,73 @@ export async function deleteProduct(id: string): Promise<DeleteProductResponse> 
     `/api/v1/products/${encodeURIComponent(id)}`,
     {
       method: "DELETE",
+    }
+  );
+}
+
+/**
+ * Lists tenant-scoped orders alongside live COD & pipeline summary telemetry.
+ */
+export async function fetchOrders(
+  params?: {
+    search?: string;
+    status?: OrderStatusFilter;
+    sort?: OrderSortOption;
+  },
+  options?: { signal?: AbortSignal }
+): Promise<OrderListResponse> {
+  const searchParams = new URLSearchParams();
+  const trimmedSearch = params?.search?.trim();
+
+  if (trimmedSearch) {
+    searchParams.set("search", trimmedSearch);
+  }
+  if (params?.status && params.status !== "all") {
+    searchParams.set("status", params.status);
+  }
+  if (params?.sort) {
+    searchParams.set("sort", params.sort);
+  }
+
+  const query = searchParams.toString();
+  const path = query ? `/api/v1/orders?${query}` : "/api/v1/orders";
+
+  return apiFetch<OrderListResponse>(path, {
+    method: "GET",
+    signal: options?.signal,
+  });
+}
+
+/**
+ * Creates a new idempotent order and atomically locks inventory on the server.
+ * Always transmits `Idempotency-Key` so retries never duplicate orders or double-lock stock.
+ */
+export async function createOrder(
+  payload: CreateOrderPayload,
+  idempotencyKey: string
+): Promise<CreateOrderResponse> {
+  return apiFetch<CreateOrderResponse>("/api/v1/orders", {
+    method: "POST",
+    headers: {
+      "Idempotency-Key": idempotencyKey,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * Transitions an order along the server-validated fulfillment state machine
+ * (`CONFIRMED`, `PACKED`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `RETURNED`).
+ */
+export async function transitionOrderStatus(
+  orderId: string,
+  status: OrderStatus
+): Promise<TransitionOrderStatusResponse> {
+  return apiFetch<TransitionOrderStatusResponse>(
+    `/api/v1/orders/${encodeURIComponent(orderId)}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
     }
   );
 }

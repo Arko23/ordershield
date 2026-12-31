@@ -16,6 +16,7 @@ import {
 } from "../services/inventoryService";
 import {
   emptyToUndefined,
+  escapeRegex,
   isDuplicateKeyOnField,
   isMongoDuplicateKeyError,
 } from "../utils/common";
@@ -210,14 +211,6 @@ export function toProductDTO(doc: ProductLike): ProductDTO {
     createdAt: doc.createdAt.toISOString(),
     updatedAt: doc.updatedAt.toISOString(),
   };
-}
-
-/**
- * Escapes all RegExp metacharacters to prevent regex injection and ReDoS
- * when constructing MongoDB `$regex` search filters from user input.
- */
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function requireShopId(req: Request): string {

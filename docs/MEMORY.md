@@ -1,7 +1,7 @@
 # OrderShield — Persistent Project Memory
 
 ## Current Status
-- **Active Phase**: Phase 2 — **COMPLETED** (All 3 Mandatory Quality Gates PASSED; awaiting user go-ahead for Phase 3)
+- **Active Phase**: Phase 3 — **COMPLETED** (All 3 Mandatory Quality Gates PASSED; awaiting user go-ahead for Phase 4)
 - **Last Updated**: 2026-12-31
 
 ## Environment Snapshot
@@ -64,7 +64,20 @@
   - **Gate 2 (Security & Concurrency Audit)**: `PASS` — strict tenant isolation, RBAC, atomic mutations, mass-assignment rejection, `.strict()` schemas, rate limiting, zero secret leaks.
   - **Gate 3 (Live Chrome SQA via `chrome-devtools-mcp`)**: `PASS` — verified `/inventory` unauth redirect, Email/Password sign-up + onboarding, persistent `<AppShell>` `Dashboard` ↔ `Inventory` sliding pill transition, SKU creation (`HD-BLK-XL`, `৳1,450.5`), atomic `LOCK × 3` triggering `#FFD600` `LOW STOCK` alert & focus restoration, `409 RESERVED_STOCK_ACTIVE` delete protection, mobile (`390×844`, `horizontalOverflow: false`) responsiveness, zero console errors, and clean teardown of temporary SQA account/shop/SKU.
 
-## Next Phase Entry Checklist (Phase 3)
-- Implement `POST /api/v1/orders` with `Idempotency-Key` deduplication (`{ shopId, idempotencyKey }` unique index) and atomic multi-item `availableStock -> reservedStock` locking reusing `inventoryService.ts`.
-- Implement Order Lifecycle state machine (`PENDING`, `CONFIRMED`, `PACKED`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `RETURNED`) with atomic stock commit (`DELIVERED`) and release (`CANCELLED`/`RETURNED`, guarded by `stockState: "LOCKED"`).
-- Build `/orders` Nothing OS UI (Order list, status progression controls, idempotent manual order creation modal) and add `Orders` tab to `<AppShell>`.
+- **Phase 3 (2026-12-31) — COMPLETE (All 3 Mandatory Quality Gates PASSED)**:
+  - **Server (`server/src/`)**: Shared BD phone normalizer (`utils/phone.ts` supporting ASCII + Bengali numerals `০-৯` + `+88`/`0088`/`88` prefixes), shared `escapeRegex` (`utils/common.ts`), transactional `orderService.ts` (Stripe-style SHA-256 `idempotencyRequestHash` payload fingerprinting rejecting key reuse with different payloads via `409 IDEMPOTENCY_KEY_MISMATCH`, canonical lowercase ObjectId consolidation + ASCII lock-order sorting, reusing `inventoryService.ts` atomic lock/commit/release inside MongoDB transactions, single-pipeline tenant `getShopOrderSummary`), `orderController.ts` (`Idempotency-Key` validation, `Idempotent-Replay` header exposed via CORS, `.strict()` Zod schemas, `.limit(250).lean()`), `orderRoutes.ts` (`requireAuth`, `requireRole("OWNER", "STAFF")`, `requireTenant`, read & write rate limiters), eager cold-start `Model.init()` in `index.ts`, and `verifyOrderConcurrency.ts` 6-scenario distributed-systems verification suite.
+  - **Client (`client/src/`)**: Added `Orders` sliding-pill tab to persistent `<AppShell>` + quick-action card on `/dashboard`, `types/order.ts`, `api.ts` order methods, `OrderStatusBadge.tsx`, `CreateOrderModal.tsx` (stable `Idempotency-Key` telemetry + `IDEMPOTENCY_KEY_MISMATCH` recovery + 1:1 Bengali/ASCII BD phone preview + live active-SKU cart), and `(app)/orders/page.tsx` (4-card KPI telemetry, `AbortController` debounced search/filters, synchronous `inFlightTransitionsRef` double-click guard, `409`/`404` auto-reconcile, one-click lifecycle transitions).
+  - **Live MongoDB Concurrency & Idempotency Proofs (`npx tsx src/scripts/verifyOrderConcurrency.ts`)**:
+    - 10-way concurrent identical `Idempotency-Key` creates → 1 fresh + 9 replays, 1 Order, single stock lock.
+    - 12-way concurrent oversell race against 4 units → 4 created + 8 rejected (`409 INSUFFICIENT_STOCK`), zero oversell.
+    - Simultaneous `DELIVERED` vs `RETURNED` and 5-way `CANCELLED` races → exactly 1 winner, losers `409 INVALID_ORDER_TRANSITION`, zero stock drift.
+    - Payload mismatch (`409 IDEMPOTENCY_KEY_MISMATCH`), mixed-case `productId` consolidation, Bengali phone normalization, and multi-item partial-failure transaction rollback all verified PASS.
+  - **Gate 1 (Senior Code Review)**: `PASS` — 1 high, 3 medium, 2 low findings resolved and re-verified (`server` `typecheck`/`build`, `client` `build`/`tsc`/`lint` 0 errors, 0 warnings; zero red accents).
+  - **Gate 2 (Security & Concurrency Audit)**: `PASS` — all 4 findings resolved and re-verified; `.env`/`.env.local` confirmed gitignored.
+  - **Gate 3 (Live Chrome SQA via `chrome-devtools-mcp`)**: `PASS` — verified `/orders` unauth redirect, onboarding, persistent 3-tab `<AppShell>`, Bengali-digit order creation (`০১৭১১-৫৫৫৬৬৬` → `01711555666`), full lifecycle `PENDING → CONFIRMED → PACKED → SHIPPED → DELIVERED` (`COMMITTED`), live `/inventory` reflecting exact committed stock (`AVAIL 03 / RES 00`, `LOW STOCK`), mobile (`390×844`, `horizontalOverflow: false`), zero console errors, and clean teardown of temporary SQA data.
+
+## Next Phase Entry Checklist (Phase 4)
+- Implement COD Fraud-Risk Scoring service (`server/src/services/fraudService.ts`) combining normalized BD phone, Global Fraud Blacklist (`FraudBlacklist`), cross-shop/shop-local `RETURNED`/`CANCELLED` history, and order/address heuristics (`0–100` score + `LOW`/`MEDIUM`/`HIGH` tier + `fraudSignals[]`).
+- Integrate real-time fraud scoring into `createOrderAtomically` and expose `POST /api/v1/fraud/check` preview endpoint.
+- Implement `/api/v1/admin/*` (`ADMIN`-only) endpoints for Shop Management (list/approve/suspend) and Global Fraud Blacklist CRUD.
+- Build `/admin` Super Admin Nothing OS dashboard UI and surface COD Fraud Risk badges & signals across `/orders` and `CreateOrderModal`.

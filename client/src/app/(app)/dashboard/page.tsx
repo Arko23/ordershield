@@ -8,6 +8,7 @@ import {
   Boxes,
   Building2,
   CheckCircle2,
+  ClipboardList,
   Loader2,
   Shield,
   Terminal,
@@ -418,13 +419,53 @@ function DashboardContent() {
         </motion.section>
       </div>
 
-      {/* Phase 2 Quick-Action Card: Atomic Inventory Engine */}
+      {/* Quick-Action Operations Row: Orders + Inventory (OWNER / STAFF with active shop) */}
       {canAccessInventory && (
-        <motion.section
-          variants={STAGGER_ITEM}
-          className="rounded-xl border border-[#262626] bg-[#111111] p-5 sm:p-6 transition-colors hover:border-[#404040]"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Phase 3 Quick-Action Card: Orders Operations */}
+          <motion.section
+            variants={STAGGER_ITEM}
+            className="rounded-xl border border-[#262626] bg-[#111111] p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors hover:border-[#404040]"
+          >
+            <div className="flex items-start gap-4 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FFD600]/40 bg-[#FFD600]/14">
+                <ClipboardList className="h-5 w-5 text-[#FFD600]" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <p className="micro-label font-mono text-[#FFD600]">
+                  PHASE 03 // IDEMPOTENT ORDERS &amp; LOCKS
+                </p>
+                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                  Orders Operations Console
+                </h2>
+                <p className="text-xs sm:text-sm text-[#A3A3A3] leading-relaxed">
+                  Create idempotent COD orders with atomic stock locking, track
+                  in-flight pipeline value, and drive{" "}
+                  <span className="font-mono text-[#FFD600]">COMMIT</span> /{" "}
+                  <span className="font-mono text-[#FAFAFA]">RELEASE</span>{" "}
+                  state transitions for{" "}
+                  <span className="font-mono text-[#FAFAFA]">{shop?.name}</span>
+                  .
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end border-t border-dashed border-[#262626] pt-4">
+              <Link
+                href="/orders"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FFD600] px-5 py-2.5 text-xs font-semibold text-[#000000] transition-opacity hover:opacity-90"
+              >
+                Open Orders Console
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </motion.section>
+
+          {/* Phase 2 Quick-Action Card: Atomic Inventory Engine */}
+          <motion.section
+            variants={STAGGER_ITEM}
+            className="rounded-xl border border-[#262626] bg-[#111111] p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors hover:border-[#404040]"
+          >
             <div className="flex items-start gap-4 min-w-0">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#FFD600]/40 bg-[#FFD600]/14">
                 <Boxes className="h-5 w-5 text-[#FFD600]" />
@@ -448,15 +489,17 @@ function DashboardContent() {
               </div>
             </div>
 
-            <Link
-              href="/inventory"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FFD600] px-5 py-2.5 text-xs font-semibold text-[#000000] transition-opacity hover:opacity-90"
-            >
-              {user.role === "OWNER" ? "Manage Inventory" : "View Inventory"}
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </motion.section>
+            <div className="flex items-center justify-end border-t border-dashed border-[#262626] pt-4">
+              <Link
+                href="/inventory"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#FFD600] bg-[#181818] px-5 py-2.5 text-xs font-semibold text-[#FFD600] transition-colors hover:bg-[#FFD600] hover:text-[#000000]"
+              >
+                {user.role === "OWNER" ? "Manage Inventory" : "View Inventory"}
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </motion.section>
+        </div>
       )}
 
       {/* Staff Roster Panel (OWNER with active shop ONLY) */}

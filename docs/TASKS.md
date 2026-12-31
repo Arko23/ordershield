@@ -35,10 +35,10 @@
 ---
 
 ## Phase 3: Idempotent Orders & Atomic Stock Locking
-- [ ] Implement `POST /api/v1/orders` with `Idempotency-Key` deduplication and atomic `availableStock -> reservedStock` locking
-- [ ] Implement Order Lifecycle transitions (`PENDING`, `CONFIRMED`, `PACKED`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `RETURNED`) with atomic stock commit & release
-- [ ] Build `/orders` UI (Order list, status progression controls, manual idempotent order creation modal)
-- [ ] Verify concurrency safety (no overselling) and idempotency retry safety
+- [x] Implement `POST /api/v1/orders` with `Idempotency-Key` deduplication and atomic `availableStock -> reservedStock` locking
+- [x] Implement Order Lifecycle transitions (`PENDING`, `CONFIRMED`, `PACKED`, `SHIPPED`, `DELIVERED`, `CANCELLED`, `RETURNED`) with atomic stock commit & release
+- [x] Build `/orders` UI (Order list, status progression controls, manual idempotent order creation modal)
+- [x] Verify concurrency safety (no overselling) and idempotency retry safety
 
 ---
 
