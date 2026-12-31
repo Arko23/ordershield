@@ -1,7 +1,7 @@
 # OrderShield — Persistent Project Memory
 
 ## Current Status
-- **Active Phase**: Phase 0 — **COMPLETED** (Awaiting user go-ahead for Phase 1)
+- **Active Phase**: Phase 1 — **COMPLETED** (All 3 Mandatory Quality Gates PASSED; awaiting user go-ahead for Phase 2)
 - **Last Updated**: 2026-12-31
 
 ## Environment Snapshot
@@ -48,8 +48,15 @@
   - Initialized git repo, root `.gitignore`, `client/.env.example`, and `server/.env.example` (empty values only).
   - Verified `server/` `npm run typecheck`, `npm run build`, `npm run dev` -> `GET http://localhost:5000/health` returned `200 OK` JSON.
   - Verified `client/` `npm run build`, `npx tsc --noEmit`, `npm run dev` -> `GET http://localhost:3000` returned `HTTP 200`.
-  - Stopped before Phase 1 awaiting user confirmation.
+  - Committed (`896b1c4`) and pushed to `origin/main` after clean security audit.
+- **Phase 1 (2026-12-31) — COMPLETE (All 3 Mandatory Quality Gates PASSED)**:
+  - **Server (`server/src/`)**: Zod env config (`env.ts`), MongoDB connection (`database.ts`), Firebase Admin singleton (`firebase.ts`), all 6 Mongoose models (`Shop`, `User`, `Product`, `Order`, `FraudBlacklist`, `NotificationLog`), centralized error envelopes (`errorHandler.ts`), `validateBody`, `rateLimit.ts`, auth/RBAC/tenant middleware (`verifyFirebaseToken` with `checkRevoked: true`, `requireAuth`, `requireRole`, `requireTenant`), and `/api/v1/auth/*` endpoints (`sync`, `me`, `onboarding`, `staff`, `rbac-check/tenant`, `rbac-check/admin`).
+  - **Client (`client/src/`)**: Nothing OS foundation (`globals.css`, `layout.tsx`, `Providers.tsx` with `MotionConfig reducedMotion="user"`), Firebase Client SDK (`firebase.ts`), typed Bearer API client (`api.ts`), `AuthContext`, `ProtectedRoute`, Phase 1 pages (`/`, `/login`, `/onboarding`, `/dashboard`, `/admin`), and `Cross-Origin-Opener-Policy: same-origin-allow-popups` in `client/next.config.ts` to keep Firebase Google popup flows free of Chrome COOP console errors.
+  - **Gate 1 (Senior Code Review)**: `PASS` — 10 initial findings fixed and re-verified (`server` `typecheck`/`build`, `client` `build`/`tsc`/`lint` all 0 errors, 0 warnings; zero `any` casts; 100% Nothing OS `#FFD600` yellow palette with zero red accents).
+  - **Gate 2 (Security & RBAC Audit)**: `PASS` — 6 initial findings closed and re-verified (`emailVerified === true` enforced before `ADMIN`/`STAFF` binding, atomic onboarding & staff binding, closed staff-invite email enumeration oracle, per-user rate limit on staff invites, token revocation checks, security headers, `.env`/`.env.local` gitignored, zero secrets).
+  - **Gate 3 (Live SQA in External Chrome via `chrome-devtools-mcp`)**: `PASS` — Verified live in user's Chrome across `/` landing, unauthenticated `/dashboard` → `/login` redirect, live Google OAuth sign-in (`POST /api/v1/auth/sync` 200), live Shop Onboarding (`POST /api/v1/auth/onboarding` 201), `/dashboard` `OWNER` tenant workspace, Staff Invite flow (`POST /api/v1/auth/staff` 201 + `INVITED` badge; temp SQA staff cleaned up afterward), Live RBAC telemetry probes (`GET /rbac-check/tenant` → `200`, `GET /rbac-check/admin` → `403 FORBIDDEN`), direct `/admin` navigation (`403 ACCESS RESTRICTED` card), Sign Out flow, responsive desktop (`1920×937`) & mobile (`390×844`, `horizontalOverflow: false`) checks, and zero console/network errors.
 
-## Next Phase Entry Checklist (Phase 1)
-- Confirm MongoDB URI and Firebase project credentials (placed only in local untracked `.env` / `client/.env.local`) when ready to test live auth & DB connections.
-- Implement Zod env config, MongoDB connection, Mongoose models (`Shop`, `User`, `Product`, `Order`, `FraudBlacklist`, `NotificationLog`), Firebase Admin auth + RBAC middleware, and Client Firebase Auth + Onboarding.
+## Next Phase Entry Checklist (Phase 2)
+- Implement full Nothing OS authenticated App Shell with sliding pill navigation (`layoutId`) and role-aware links (including `/admin` for `ADMIN`).
+- Implement `/api/v1/products` CRUD & atomic stock adjustment endpoints in `server/` (`$gte` + `$inc` atomic patterns only).
+- Build `/inventory` UI with dual `availableStock` / `reservedStock` telemetry meters and low-stock `#FFD600` alerts.

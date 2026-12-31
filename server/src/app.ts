@@ -1,10 +1,26 @@
 import cors from "cors";
 import express, { type Express, type Request, type Response } from "express";
+import { getDatabaseStatus } from "./config/database";
+import { getEnv } from "./config/env";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import { authRouter } from "./routes/authRoutes";
 
-export function createApp(): Express {
+export interface CreateAppOptions {
+  clientOrigin?: string;
+}
+
+export function createApp(options: CreateAppOptions = {}): Express {
   const app = express();
+  const clientOrigin = options.clientOrigin ?? getEnv().CLIENT_ORIGIN;
 
-  const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:3000";
+  app.disable("x-powered-by");
+
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    next();
+  });
 
   app.use(
     cors({
@@ -18,9 +34,15 @@ export function createApp(): Express {
     res.status(200).json({
       status: "ok",
       service: "ordershield-server",
+      database: getDatabaseStatus(),
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.use("/api/v1/auth", authRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }

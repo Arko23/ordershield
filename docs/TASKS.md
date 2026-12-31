@@ -16,12 +16,12 @@
 ---
 
 ## Phase 1: Auth, Multi-Tenant Models & RBAC
-- [ ] Implement Zod env config & MongoDB Mongoose connection in `server/`
-- [ ] Create Mongoose models: `Shop`, `User`, `Product`, `Order`, `FraudBlacklist`, `NotificationLog`
-- [ ] Configure `firebase-admin` token verification middleware (`requireAuth`, `requireRole`, `requireTenant`)
-- [ ] Implement `/api/v1/auth/sync` and `/api/v1/auth/onboarding` (create Shop & assign `OWNER` role; support `ADMIN` & `STAFF`)
-- [ ] Set up Firebase Client SDK in `client/` (Email/Password + Google Sign-In) with auth context & protected route guard
-- [ ] Verify auth & RBAC flows end-to-end
+- [x] Implement Zod env config & MongoDB Mongoose connection in `server/`
+- [x] Create Mongoose models: `Shop`, `User`, `Product`, `Order`, `FraudBlacklist`, `NotificationLog`
+- [x] Configure `firebase-admin` token verification middleware (`requireAuth`, `requireRole`, `requireTenant`)
+- [x] Implement `/api/v1/auth/sync` and `/api/v1/auth/onboarding` (create Shop & assign `OWNER` role; support `ADMIN` & `STAFF`)
+- [x] Set up Firebase Client SDK in `client/` (Email/Password + Google Sign-In) with auth context & protected route guard
+- [x] Verify auth & RBAC flows end-to-end (Gate 3: Live SQA in external Chrome via `chrome-devtools-mcp`)
 
 ---
 
